@@ -13,12 +13,21 @@ COST_ITEMS = [
 	"Land Freight",
 	"Cargo Insurance",
 	"Customs Duty",
+	"Import VAT",
 	"Customs Clearance Fees",
 	"Port & Line Charges",
 	"Trucking",
+	"Storage",
 	"Demurrage & Detention",
+	"Documentation Fees",
+	"Inspection Fees",
 	"LC Bank Charges",
 ]
+
+COST_TYPE_OPTIONS = (
+	"\nFreight\nInsurance\nCustoms Duty\nImport VAT\nClearance\nPort & Line Charges\nTrucking"
+	"\nStorage\nDemurrage\nDocumentation\nInspection\nBank Charges\nOther"
+)
 
 DEFAULT_DOCUMENTS = [
 	("Both", "Commercial Invoice", 1),
@@ -62,7 +71,15 @@ def get_custom_fields():
 				"label": "Customs Duty %",
 				"fieldtype": "Percent",
 				"insert_after": "customs_tariff_number",
-				"description": "Used to split customs duty in landed cost",
+				"description": "Used to estimate customs duty on import shipments",
+			},
+			{
+				"fieldname": "custom_trade_cost_type",
+				"label": "Trade Cost Type",
+				"fieldtype": "Select",
+				"options": COST_TYPE_OPTIONS,
+				"insert_after": "custom_customs_duty_percent",
+				"description": "For import/export cost items: drives customs value and landed cost estimates",
 			},
 		],
 		"Purchase Order": [
@@ -91,17 +108,34 @@ def after_install():
 	create_custom_fields(get_custom_fields(), update=True)
 	setup_defaults()
 	create_cost_items()
+	load_master_data()
 	frappe.db.commit()
+
+
+NEW_SETTING_DEFAULTS = {
+	"import_vat_rate": 14,
+	"default_insurance_rate": 0,
+	"lc_presentation_days": 21,
+}
 
 
 def after_migrate():
 	create_roles()
 	create_custom_fields(get_custom_fields(), update=True)
+	set_missing_setting_defaults()
 	create_cost_items()
+	load_master_data()
 
 
 def after_setup_wizard(args=None):
 	create_cost_items()
+	load_master_data()
+
+
+def load_master_data():
+	from innomate_trade.setup.master_data import load_if_needed
+
+	load_if_needed()
 
 
 def before_uninstall():
@@ -110,6 +144,16 @@ def before_uninstall():
 			name = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": df["fieldname"]})
 			if name:
 				frappe.delete_doc("Custom Field", name, ignore_permissions=True, force=True)
+
+
+def set_missing_setting_defaults():
+	"""Give settings added in later versions their default, without touching values already saved."""
+	for field, value in NEW_SETTING_DEFAULTS.items():
+		saved = frappe.db.sql(
+			"select 1 from `tabSingles` where doctype='Import Export Settings' and field=%s", field
+		)
+		if not saved:
+			frappe.db.set_single_value("Import Export Settings", field, value)
 
 
 def create_roles():
@@ -143,7 +187,7 @@ def setup_defaults():
 
 def create_cost_items():
 	"""Create non-stock service items used on shipment cost lines. Safe to skip on failure."""
-	root = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["in", ["", None]]})
+	root = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["is", "not set"]})
 	if not root:
 		return  # site not set up yet; runs again after the setup wizard / next migrate
 	if all(frappe.db.exists("Item", item) for item in COST_ITEMS):

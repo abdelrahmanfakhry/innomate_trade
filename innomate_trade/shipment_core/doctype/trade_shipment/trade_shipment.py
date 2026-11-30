@@ -4,12 +4,17 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, date_diff, flt, getdate, today
+from frappe.utils import add_days, cint, date_diff, flt, getdate, today
 
 IMPORT_SERIES = "IMP-.YY.-.#####"
 EXPORT_SERIES = "EXP-.YY.-.#####"
 ORDER_DOCTYPE = {"Import": "Purchase Order", "Export": "Sales Order"}
 POST_SHIPPED_IMPORT = ("Arrived", "D/O Released", "Cleared", "Received")
+
+# Incoterms where the buyer (importer) pays main freight / insurance, so they enter the customs value
+BUYER_PAYS_FREIGHT = {"EXW", "FCA", "FAS", "FOB"}
+BUYER_PAYS_INSURANCE = BUYER_PAYS_FREIGHT | {"CFR", "CPT"}
+NOT_CAPITALISED = {"Import VAT"}
 
 
 def get_settings():
@@ -26,9 +31,16 @@ class TradeShipment(Document):
 		self.validate_closed()
 		self.validate_orders()
 		self.set_title()
+		self.set_exchange_rate()
 		self.calculate_packages()
 		self.calculate_containers()
+		self.calculate_utilization()
+		self.calculate_transit()
+		self.set_cost_types()
+		self.calculate_customs()
 		self.calculate_costs()
+		self.calculate_landed_cost()
+		self.set_lc_deadline()
 		self.set_status()
 		self.validate_acid()
 
@@ -119,6 +131,12 @@ class TradeShipment(Document):
 		divisor = cint(get_settings().air_volumetric_divisor) or 6000
 		total_qty = total_weight = total_cbm = total_vol_weight = 0
 		for p in self.packages:
+			if p.package_type and not (flt(p.length_cm) or flt(p.width_cm) or flt(p.height_cm)):
+				dims = frappe.get_cached_value(
+					"Trade Package Type", p.package_type, ["length_cm", "width_cm", "height_cm"], as_dict=True
+				)
+				if dims:
+					p.length_cm, p.width_cm, p.height_cm = dims.length_cm, dims.width_cm, dims.height_cm
 			volume_cm3 = flt(p.length_cm) * flt(p.width_cm) * flt(p.height_cm) * cint(p.qty)
 			p.cbm = flt(volume_cm3 / 1_000_000, 3)
 			p.volumetric_weight_kg = flt(volume_cm3 / divisor, 2)
@@ -134,19 +152,25 @@ class TradeShipment(Document):
 			self.chargeable_weight = flt(max(total_weight, total_vol_weight), 2)
 		else:
 			self.chargeable_weight = flt(total_weight, 2)
+		self.chargeable_volume_wm = flt(max(self.total_cbm, total_weight / 1000), 3)
 
 	def calculate_containers(self):
 		settings = get_settings()
-		total_amount = total_teu = 0
+		total_amount = total_teu = capacity = payload = 0
 		for c in self.containers:
 			type_defaults = (
 				frappe.get_cached_value(
-					"Trade Container Type", c.container_type, ["teu", "default_free_days"], as_dict=True
+					"Trade Container Type",
+					c.container_type,
+					["teu", "default_free_days", "capacity_cbm", "max_payload_kg"],
+					as_dict=True,
 				)
 				if c.container_type
 				else None
 			) or frappe._dict()
 			total_teu += flt(type_defaults.teu)
+			capacity += flt(type_defaults.capacity_cbm)
+			payload += flt(type_defaults.max_payload_kg)
 
 			free_days = cint(c.free_days) or cint(type_defaults.default_free_days) or cint(settings.default_free_days)
 			if self.direction == "Import":
@@ -156,14 +180,169 @@ class TradeShipment(Document):
 			if start:
 				days_used = date_diff(getdate(end or today()), getdate(start)) + 1
 				c.demurrage_days = max(0, days_used - free_days)
+				c.free_time_ends = add_days(start, free_days - 1) if free_days else start
 			else:
 				c.demurrage_days = 0
+				c.free_time_ends = None
 			rate = flt(c.demurrage_rate) or flt(settings.demurrage_rate_per_day)
 			c.demurrage_amount = flt(c.demurrage_days * rate, 2)
 			total_amount += c.demurrage_amount
 
 		self.total_teu = flt(total_teu, 2)
 		self.total_demurrage_amount = flt(total_amount, 2)
+		self.container_capacity_cbm = flt(capacity, 2)
+		self.container_payload_kg = flt(payload, 2)
+
+	def calculate_utilization(self):
+		cargo_weight = flt(self.total_gross_weight) or sum(flt(c.vgm_weight) for c in self.containers)
+		self.volume_utilization = (
+			flt(flt(self.total_cbm) / self.container_capacity_cbm * 100, 1) if self.container_capacity_cbm else 0
+		)
+		self.weight_utilization = (
+			flt(cargo_weight / self.container_payload_kg * 100, 1) if self.container_payload_kg else 0
+		)
+		if self.weight_utilization > 100 or self.volume_utilization > 100:
+			frappe.msgprint(
+				_("Cargo exceeds container capacity: volume {0}%, weight {1}%.").format(
+					self.volume_utilization, self.weight_utilization
+				),
+				indicator="orange",
+				alert=True,
+			)
+
+	def calculate_transit(self):
+		self.transit_days = date_diff(self.ata, self.atd) if self.atd and self.ata else None
+		if self.direction == "Import":
+			self.delay_days = date_diff(self.ata, self.eta) if self.ata and self.eta else None
+		else:
+			self.delay_days = date_diff(self.atd, self.etd) if self.atd and self.etd else None
+
+	def set_exchange_rate(self):
+		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+		if not self.currency:
+			self.currency = company_currency
+		if self.currency == company_currency:
+			self.exchange_rate = 1
+		elif not flt(self.exchange_rate):
+			from erpnext.setup.utils import get_exchange_rate
+
+			args = "for_buying" if self.direction == "Import" else "for_selling"
+			self.exchange_rate = flt(get_exchange_rate(self.currency, company_currency, self.posting_date, args))
+		self.base_invoice_value = flt(flt(self.invoice_value) * flt(self.exchange_rate), 2)
+
+	def set_cost_types(self):
+		for row in self.costs:
+			if row.cost_item:
+				row.cost_type = frappe.get_cached_value("Item", row.cost_item, "custom_trade_cost_type")
+			if row.cost_type in NOT_CAPITALISED:
+				row.add_to_landed_cost = 0
+			elif row.cost_type == "Demurrage" and not row.get("creation"):
+				row.add_to_landed_cost = 0
+
+	@staticmethod
+	def _cost_amount(row):
+		return flt(row.actual_amount) if row.purchase_invoice else flt(row.estimated_amount)
+
+	def _sum_costs(self, cost_type):
+		return sum(self._cost_amount(r) for r in self.costs if r.cost_type == cost_type)
+
+	def calculate_customs(self):
+		if self.direction != "Import":
+			self.customs_value = self.estimated_customs_duty = 0
+			self.estimated_import_vat = self.total_estimated_taxes = 0
+			return
+
+		settings = get_settings()
+		goods = flt(self.base_invoice_value)
+		incoterm = (self.incoterm or "").upper()
+
+		freight = self._sum_costs("Freight") if (not incoterm or incoterm in BUYER_PAYS_FREIGHT) else 0
+		insurance = 0
+		if not incoterm or incoterm in BUYER_PAYS_INSURANCE:
+			insurance = self._sum_costs("Insurance")
+			if not insurance and flt(settings.default_insurance_rate):
+				insurance = (goods + freight) * 1.1 * flt(settings.default_insurance_rate) / 100
+
+		self.customs_value = flt(goods + freight + insurance, 2)
+		self.estimated_customs_duty = flt(self._estimate_duty(self.customs_value), 2)
+		self.estimated_import_vat = flt(
+			(self.customs_value + self.estimated_customs_duty) * flt(settings.import_vat_rate) / 100, 2
+		)
+		self.total_estimated_taxes = flt(self.estimated_customs_duty + self.estimated_import_vat, 2)
+
+		# fill empty estimate lines for duty and VAT
+		for row in self.costs:
+			if row.purchase_invoice or flt(row.estimated_amount):
+				continue
+			if row.cost_type == "Customs Duty":
+				row.estimated_amount = self.estimated_customs_duty
+			elif row.cost_type == "Import VAT":
+				row.estimated_amount = self.estimated_import_vat
+
+	def _estimate_duty(self, customs_value):
+		"""Split the customs value over the order items by value and apply each item's duty %."""
+		po_names = [r.reference_name for r in self.orders if r.reference_doctype == "Purchase Order"]
+		if not po_names or not customs_value:
+			return 0
+		items = frappe.get_all(
+			"Purchase Order Item",
+			filters={"parent": ["in", po_names], "parenttype": "Purchase Order"},
+			fields=["item_code", "base_net_amount"],
+		)
+		total = sum(flt(i.base_net_amount) for i in items)
+		if not total:
+			return 0
+		duty = 0
+		for i in items:
+			rate = flt(frappe.get_cached_value("Item", i.item_code, "custom_customs_duty_percent"))
+			duty += customs_value * flt(i.base_net_amount) / total * rate / 100
+		return duty
+
+	def calculate_landed_cost(self):
+		goods = flt(self.base_invoice_value)
+		if self.direction == "Import":
+			costs = sum(
+				self._cost_amount(r)
+				for r in self.costs
+				if cint(r.add_to_landed_cost) and r.cost_type not in NOT_CAPITALISED
+			)
+			if not any(r.cost_type == "Customs Duty" for r in self.costs):
+				costs += flt(self.estimated_customs_duty)
+			self.landed_cost_value = flt(goods + costs, 2)
+			self.landed_cost_factor = flt(self.landed_cost_value / goods, 4) if goods else 0
+		else:
+			costs = sum(self._cost_amount(r) for r in self.costs)
+			self.landed_cost_value = 0
+			self.landed_cost_factor = 0
+		self.cost_percent_of_value = flt(costs / goods * 100, 2) if goods else 0
+
+	def set_lc_deadline(self):
+		if not self.letter_of_credit:
+			self.lc_documents_deadline = None
+			return
+		lc = frappe.db.get_value(
+			"Letter of Credit", self.letter_of_credit, ["latest_shipment_date", "expiry_date"], as_dict=True
+		)
+		if not lc:
+			return
+		ship_date = self.atd or self.etd
+		if ship_date:
+			days = cint(get_settings().lc_presentation_days) or 21
+			deadline = getdate(add_days(ship_date, days))
+			if lc.expiry_date and getdate(lc.expiry_date) < deadline:
+				deadline = getdate(lc.expiry_date)
+			self.lc_documents_deadline = deadline
+		else:
+			self.lc_documents_deadline = lc.expiry_date
+		check_date = self.atd or self.etd
+		if lc.latest_shipment_date and check_date and getdate(check_date) > getdate(lc.latest_shipment_date):
+			frappe.msgprint(
+				_("Shipment date {0} is after the LC latest shipment date {1}.").format(
+					check_date, lc.latest_shipment_date
+				),
+				indicator="red",
+				alert=True,
+			)
 
 	def calculate_costs(self):
 		est = act = 0

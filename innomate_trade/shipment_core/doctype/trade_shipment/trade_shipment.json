@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-11-30 12:00:00.000000",
+ "creation": "2026-11-30 15:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -23,6 +23,9 @@
   "cb_comm",
   "currency",
   "invoice_value",
+  "exchange_rate",
+  "base_invoice_value",
+  "lc_documents_deadline",
   "cb_comm2",
   "forwarder",
   "carrier",
@@ -41,6 +44,9 @@
   "cb_dates",
   "eta",
   "ata",
+  "cb_dates2",
+  "transit_days",
+  "delay_days",
   "sec_routing",
   "routing",
   "tab_import",
@@ -87,7 +93,14 @@
   "chargeable_weight",
   "cb_tot2",
   "total_teu",
+  "chargeable_volume_wm",
   "total_demurrage_amount",
+  "sec_util",
+  "container_capacity_cbm",
+  "volume_utilization",
+  "cb_util",
+  "container_payload_kg",
+  "weight_utilization",
   "tab_costs",
   "costs",
   "sec_cost_totals",
@@ -96,6 +109,17 @@
   "total_actual_cost",
   "cb_cost2",
   "cost_variance",
+  "sec_customs_est",
+  "customs_value",
+  "estimated_customs_duty",
+  "cb_cust",
+  "estimated_import_vat",
+  "total_estimated_taxes",
+  "sec_landed",
+  "landed_cost_value",
+  "landed_cost_factor",
+  "cb_landed",
+  "cost_percent_of_value",
   "sec_remarks",
   "remarks"
  ],
@@ -231,6 +255,27 @@
    "options": "currency"
   },
   {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate",
+   "precision": "6",
+   "description": "To company currency. Fetched from Currency Exchange if blank."
+  },
+  {
+   "fieldname": "base_invoice_value",
+   "fieldtype": "Currency",
+   "label": "Invoice Value (Company Currency)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lc_documents_deadline",
+   "fieldtype": "Date",
+   "label": "LC Documents Deadline",
+   "read_only": 1,
+   "depends_on": "letter_of_credit",
+   "description": "Shipment date + presentation days, capped at LC expiry"
+  },
+  {
    "fieldname": "cb_comm2",
    "fieldtype": "Column Break"
   },
@@ -325,6 +370,23 @@
    "fieldname": "ata",
    "fieldtype": "Date",
    "label": "ATA (Arrived / Discharged)"
+  },
+  {
+   "fieldname": "cb_dates2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transit_days",
+   "fieldtype": "Int",
+   "label": "Transit Days (ATD \u2192 ATA)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "delay_days",
+   "fieldtype": "Int",
+   "label": "Delay Days",
+   "read_only": 1,
+   "description": "Import: ATA \u2212 ETA. Export: ATD \u2212 ETD."
   },
   {
    "fieldname": "sec_routing",
@@ -572,9 +634,50 @@
    "read_only": 1
   },
   {
+   "fieldname": "chargeable_volume_wm",
+   "fieldtype": "Float",
+   "label": "W/M (Revenue Tons)",
+   "read_only": 1,
+   "precision": "3",
+   "description": "Sea LCL basis: higher of CBM and gross tonnes"
+  },
+  {
    "fieldname": "total_demurrage_amount",
    "fieldtype": "Currency",
    "label": "Total Demurrage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_util",
+   "fieldtype": "Section Break",
+   "label": "Container Utilization"
+  },
+  {
+   "fieldname": "container_capacity_cbm",
+   "fieldtype": "Float",
+   "label": "Container Capacity (CBM)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "volume_utilization",
+   "fieldtype": "Percent",
+   "label": "Volume Utilization %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_util",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "container_payload_kg",
+   "fieldtype": "Float",
+   "label": "Container Max Payload (kg)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "weight_utilization",
+   "fieldtype": "Percent",
+   "label": "Weight Utilization %",
    "read_only": 1
   },
   {
@@ -619,6 +722,73 @@
    "read_only": 1
   },
   {
+   "fieldname": "sec_customs_est",
+   "fieldtype": "Section Break",
+   "label": "Customs Estimate",
+   "depends_on": "eval:doc.direction=='Import'",
+   "description": "Customs value = goods (company currency) + freight + insurance, depending on Incoterm. Duty uses each item's Customs Duty %."
+  },
+  {
+   "fieldname": "customs_value",
+   "fieldtype": "Currency",
+   "label": "Customs Value (CIF)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_customs_duty",
+   "fieldtype": "Currency",
+   "label": "Estimated Customs Duty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_cust",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "estimated_import_vat",
+   "fieldtype": "Currency",
+   "label": "Estimated Import VAT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_estimated_taxes",
+   "fieldtype": "Currency",
+   "label": "Total Duty + VAT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_landed",
+   "fieldtype": "Section Break",
+   "label": "Cost Summary"
+  },
+  {
+   "fieldname": "landed_cost_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Landed Cost",
+   "read_only": 1,
+   "depends_on": "eval:doc.direction=='Import'",
+   "description": "Goods + costs to be capitalised (actual where invoiced, else estimate). Import VAT excluded."
+  },
+  {
+   "fieldname": "landed_cost_factor",
+   "fieldtype": "Float",
+   "label": "Landed Cost Factor",
+   "read_only": 1,
+   "precision": "4",
+   "depends_on": "eval:doc.direction=='Import'",
+   "description": "Multiply supplier price by this factor to get landed cost"
+  },
+  {
+   "fieldname": "cb_landed",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_percent_of_value",
+   "fieldtype": "Percent",
+   "label": "Logistics Cost % of Goods Value",
+   "read_only": 1
+  },
+  {
    "fieldname": "sec_remarks",
    "fieldtype": "Section Break"
   },
@@ -632,7 +802,7 @@
  "istable": 0,
  "issingle": 0,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-11-30 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Trade Shipment",

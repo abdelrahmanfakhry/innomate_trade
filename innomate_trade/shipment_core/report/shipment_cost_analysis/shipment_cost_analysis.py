@@ -24,6 +24,9 @@ def get_columns():
 		{"label": _("Estimated Cost"), "fieldname": "total_estimated_cost", "fieldtype": "Currency", "width": 120},
 		{"label": _("Actual Cost"), "fieldname": "total_actual_cost", "fieldtype": "Currency", "width": 120},
 		{"label": _("Variance"), "fieldname": "cost_variance", "fieldtype": "Currency", "width": 110},
+		{"label": _("Cost % of Value"), "fieldname": "cost_percent_of_value", "fieldtype": "Percent", "width": 100},
+		{"label": _("Landed Cost Factor"), "fieldname": "landed_cost_factor", "fieldtype": "Float", "precision": 4, "width": 110},
+		{"label": _("Est. Duty + VAT"), "fieldname": "total_estimated_taxes", "fieldtype": "Currency", "width": 120},
 		{"label": _("Demurrage (calc.)"), "fieldname": "total_demurrage_amount", "fieldtype": "Currency", "width": 120},
 		{"label": _("Chargeable Wt (kg)"), "fieldname": "chargeable_weight", "fieldtype": "Float", "width": 110},
 		{"label": _("CBM"), "fieldname": "total_cbm", "fieldtype": "Float", "width": 80},
@@ -44,7 +47,8 @@ def get_data(filters):
 		filters=conditions,
 		fields=["name", "posting_date", "direction", "mode", "status", "supplier", "customer", "currency",
 				"invoice_value", "total_estimated_cost", "total_actual_cost", "cost_variance",
-				"total_demurrage_amount", "chargeable_weight", "total_cbm"],
+				"total_demurrage_amount", "chargeable_weight", "total_cbm", "cost_percent_of_value",
+				"landed_cost_factor", "total_estimated_taxes"],
 		order_by="posting_date desc",
 	)
 	for r in rows:

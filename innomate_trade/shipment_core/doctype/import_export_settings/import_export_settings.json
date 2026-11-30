@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-11-30 12:00:00.000000",
+ "creation": "2026-11-30 15:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -9,6 +9,14 @@
   "air_volumetric_divisor",
   "cb_general",
   "landed_cost_split_basis",
+  "sec_customs",
+  "import_vat_rate",
+  "cb_customs",
+  "default_insurance_rate",
+  "sec_lc",
+  "lc_presentation_days",
+  "cb_lc",
+  "master_data_loaded",
   "sec_demurrage",
   "default_free_days",
   "cb_dem",
@@ -52,6 +60,51 @@
    "label": "Landed Cost Split Basis",
    "options": "Amount\nQty",
    "default": "Amount"
+  },
+  {
+   "fieldname": "sec_customs",
+   "fieldtype": "Section Break",
+   "label": "Customs Estimates (Import)"
+  },
+  {
+   "fieldname": "import_vat_rate",
+   "fieldtype": "Percent",
+   "label": "Import VAT Rate %",
+   "default": "14",
+   "description": "Applied on customs value + duty to estimate import VAT"
+  },
+  {
+   "fieldname": "cb_customs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_insurance_rate",
+   "fieldtype": "Percent",
+   "label": "Default Insurance Rate %",
+   "default": "0",
+   "description": "Used only when there is no insurance cost line and the buyer insures (EXW/FCA/FAS/FOB/CFR/CPT). Insured value = 110% of goods + freight."
+  },
+  {
+   "fieldname": "sec_lc",
+   "fieldtype": "Section Break",
+   "label": "Letters of Credit"
+  },
+  {
+   "fieldname": "lc_presentation_days",
+   "fieldtype": "Int",
+   "label": "Document Presentation Days",
+   "default": "21",
+   "description": "UCP 600: documents presented within 21 days after shipment, and before LC expiry"
+  },
+  {
+   "fieldname": "cb_lc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "master_data_loaded",
+   "fieldtype": "Check",
+   "label": "Standard Master Data Loaded",
+   "read_only": 1
   },
   {
    "fieldname": "sec_demurrage",
@@ -129,7 +182,7 @@
  "istable": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-11-30 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Import Export Settings",

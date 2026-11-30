@@ -2,7 +2,7 @@
 
 Import & export management for **manufacturers** on ERPNext: one shipment file per import or export, linked to Purchase / Sales Orders, with customs, ACI (NAFEZA), demurrage, letters of credit and automatic landed cost.
 
-**Compatible with Frappe / ERPNext v15 and v16.**
+**Version 0.2.0 · Compatible with Frappe / ERPNext v15 and v16.**
 
 ## Installation
 
@@ -46,6 +46,35 @@ The installer:
 2. Booking No., cut-offs, stuffing, containers / VGM, export customs, BL status and release
 3. **Create → Delivery Note** from the shipment; book freight and export costs with Purchase Invoices linked to the shipment
 4. **Close Shipment** after BL release
+
+## Standard master data (loaded automatically)
+
+Loaded on install (or right after the setup wizard on a new site), and on upgrade. Re-load any time with **Import Export Settings → Load Standard Master Data**. It only adds missing records and never changes existing ones.
+
+- **42 ports**: Egyptian sea ports and airports, Saudi ports and airports, Gulf, China, Asia, Europe and US hubs (UN/LOCODE or IATA code)
+- **11 container types** with TEU, typical capacity (CBM), max payload and tare: 20GP, 40GP, 40HC, 45HC, 20RF, 40RH, 20OT, 40OT, 20FR, 40FR, LCL
+- **10 package types** with standard dimensions (Euro pallet, standard pallet, drum, IBC, jumbo bag...)
+- **14 cost items** tagged with a *Trade Cost Type* (Freight, Insurance, Customs Duty, Import VAT, Clearance, Port & Line, Trucking, Storage, Demurrage, Documentation, Inspection, Bank Charges)
+- **6 supplier groups**: Shipping Line, Airline, Freight Forwarder, Customs Broker, Trucking Company, Insurance Company
+- **15 checklist documents** (import, export and both)
+- Incoterms 2020 are already shipped by ERPNext
+
+## Automatic calculations
+
+| Calculation | How |
+|---|---|
+| Exchange rate & value in company currency | From Currency Exchange on the shipment date (or typed) |
+| Customs value (CIF) | Goods + freight + insurance; freight/insurance only when the buyer pays them under the Incoterm (EXW/FCA/FAS/FOB, CFR/CPT for insurance) |
+| Estimated customs duty | Customs value split over PO items by value × each item's *Customs Duty %* |
+| Estimated import VAT | (Customs value + duty) × VAT rate (14% default) |
+| Duty / VAT cost lines | Empty *Customs Duty* / *Import VAT* cost lines get the estimate; Import VAT is never added to landed cost |
+| Estimated landed cost & factor | Goods + capitalised costs (actual if invoiced, else estimate); factor = landed ÷ goods |
+| Logistics cost % | Total costs ÷ goods value |
+| W/M revenue tons | Higher of CBM and gross tonnes (sea LCL) |
+| Container utilization | Cargo CBM and weight vs container capacity and payload, with a warning over 100% |
+| Free time end date | Per container |
+| Transit & delay days | ATA − ATD; delay = ATA − ETA (import) / ATD − ETD (export) |
+| LC documents deadline | Shipment date + 21 days (UCP 600), capped at LC expiry; warning when shipping after the LC latest shipment date |
 
 ## Rules and calculations
 

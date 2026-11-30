@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-11-30 12:00:00.000000",
+ "creation": "2026-11-30 15:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -16,8 +16,9 @@
  "fields": [
   {
    "fieldname": "package_type",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Package Type",
+   "options": "Trade Package Type",
    "in_list_view": 1,
    "columns": 2
   },
@@ -34,21 +35,27 @@
    "fieldtype": "Float",
    "label": "L (cm)",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 1,
+   "fetch_from": "package_type.length_cm",
+   "fetch_if_empty": 1
   },
   {
    "fieldname": "width_cm",
    "fieldtype": "Float",
    "label": "W (cm)",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 1,
+   "fetch_from": "package_type.width_cm",
+   "fetch_if_empty": 1
   },
   {
    "fieldname": "height_cm",
    "fieldtype": "Float",
    "label": "H (cm)",
    "in_list_view": 1,
-   "columns": 1
+   "columns": 1,
+   "fetch_from": "package_type.height_cm",
+   "fetch_if_empty": 1
   },
   {
    "fieldname": "gross_weight_kg",
@@ -80,7 +87,7 @@
  "istable": 1,
  "issingle": 0,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-11-30 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Trade Shipment Package",
