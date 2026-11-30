@@ -1,0 +1,161 @@
+{
+ "actions": [],
+ "creation": "2026-11-30 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sec_general",
+  "require_acid",
+  "air_volumetric_divisor",
+  "cb_general",
+  "landed_cost_split_basis",
+  "sec_demurrage",
+  "default_free_days",
+  "cb_dem",
+  "demurrage_rate_per_day",
+  "sec_alerts",
+  "alert_role",
+  "alert_days_eta",
+  "alert_days_free_time",
+  "cb_alerts",
+  "alert_days_cutoff",
+  "alert_days_lc",
+  "sec_docs",
+  "document_requirements"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_general",
+   "fieldtype": "Section Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "require_acid",
+   "fieldtype": "Check",
+   "label": "Require ACID No. for Sea / Air Imports",
+   "default": "1",
+   "description": "Blocks import shipments from moving past Shipped without an ACID number (ACI / NAFEZA)."
+  },
+  {
+   "fieldname": "air_volumetric_divisor",
+   "fieldtype": "Int",
+   "label": "Air Volumetric Divisor",
+   "default": "6000"
+  },
+  {
+   "fieldname": "cb_general",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "landed_cost_split_basis",
+   "fieldtype": "Select",
+   "label": "Landed Cost Split Basis",
+   "options": "Amount\nQty",
+   "default": "Amount"
+  },
+  {
+   "fieldname": "sec_demurrage",
+   "fieldtype": "Section Break",
+   "label": "Demurrage & Detention"
+  },
+  {
+   "fieldname": "default_free_days",
+   "fieldtype": "Int",
+   "label": "Default Free Days",
+   "default": "14"
+  },
+  {
+   "fieldname": "cb_dem",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "demurrage_rate_per_day",
+   "fieldtype": "Currency",
+   "label": "Default Demurrage Rate / Day / Container"
+  },
+  {
+   "fieldname": "sec_alerts",
+   "fieldtype": "Section Break",
+   "label": "Alerts"
+  },
+  {
+   "fieldname": "alert_role",
+   "fieldtype": "Link",
+   "label": "Alert Role",
+   "options": "Role",
+   "default": "Import Export Officer"
+  },
+  {
+   "fieldname": "alert_days_eta",
+   "fieldtype": "Int",
+   "label": "Days Before ETA (no D/O)",
+   "default": "3"
+  },
+  {
+   "fieldname": "alert_days_free_time",
+   "fieldtype": "Int",
+   "label": "Days Before Free Time Ends",
+   "default": "3"
+  },
+  {
+   "fieldname": "cb_alerts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "alert_days_cutoff",
+   "fieldtype": "Int",
+   "label": "Days Before Export Cut-off",
+   "default": "2"
+  },
+  {
+   "fieldname": "alert_days_lc",
+   "fieldtype": "Int",
+   "label": "Days Before LC Expiry / Latest Shipment",
+   "default": "7"
+  },
+  {
+   "fieldname": "sec_docs",
+   "fieldtype": "Section Break",
+   "label": "Default Document Checklist"
+  },
+  {
+   "fieldname": "document_requirements",
+   "fieldtype": "Table",
+   "label": "Document Requirements",
+   "options": "Shipment Document Requirement"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Import Export Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Trade Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

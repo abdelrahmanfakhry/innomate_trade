@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-11-30 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "declaration_no",
+  "declaration_date",
+  "customs_office",
+  "inspection",
+  "release_date",
+  "duties_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "declaration_no",
+   "fieldtype": "Data",
+   "label": "Declaration No.",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "declaration_date",
+   "fieldtype": "Date",
+   "label": "Declaration Date",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "customs_office",
+   "fieldtype": "Data",
+   "label": "Customs Office",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "inspection",
+   "fieldtype": "Select",
+   "label": "Inspection",
+   "options": "\nGreen\nYellow\nRed",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "release_date",
+   "fieldtype": "Date",
+   "label": "Release Date",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "duties_amount",
+   "fieldtype": "Currency",
+   "label": "Duties & Taxes",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-11-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Trade Shipment Customs Entry",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "editable_grid": 1
+}

@@ -1,0 +1,748 @@
+{
+ "actions": [],
+ "creation": "2026-11-30 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "direction",
+  "mode",
+  "load_type",
+  "cb_head",
+  "company",
+  "posting_date",
+  "responsible",
+  "cb_head2",
+  "status",
+  "title",
+  "sec_commercial",
+  "supplier",
+  "customer",
+  "incoterm",
+  "letter_of_credit",
+  "cb_comm",
+  "currency",
+  "invoice_value",
+  "cb_comm2",
+  "forwarder",
+  "carrier",
+  "customs_broker",
+  "sec_orders",
+  "orders",
+  "tab_route",
+  "port_of_loading",
+  "port_of_discharge",
+  "cb_route",
+  "vessel_or_flight",
+  "voyage_no",
+  "sec_dates",
+  "etd",
+  "atd",
+  "cb_dates",
+  "eta",
+  "ata",
+  "sec_routing",
+  "routing",
+  "tab_import",
+  "acid_no",
+  "acid_date",
+  "pre_alert_date",
+  "cb_imp",
+  "arrival_notice_date",
+  "do_no",
+  "do_release_date",
+  "cb_imp2",
+  "received_date",
+  "landed_cost_voucher",
+  "tab_export",
+  "booking_no",
+  "booking_date",
+  "si_sent_date",
+  "cb_exp",
+  "documents_cutoff",
+  "cargo_cutoff",
+  "vgm_cutoff",
+  "cb_exp2",
+  "stuffing_date",
+  "stuffing_place",
+  "tab_docs",
+  "mbl_no",
+  "hbl_no",
+  "cb_bl",
+  "bl_status",
+  "bl_release_type",
+  "bl_release_date",
+  "sec_checklist",
+  "documents",
+  "sec_customs",
+  "customs_entries",
+  "tab_cargo",
+  "containers",
+  "packages",
+  "sec_totals",
+  "total_packages",
+  "total_gross_weight",
+  "cb_tot",
+  "total_cbm",
+  "chargeable_weight",
+  "cb_tot2",
+  "total_teu",
+  "total_demurrage_amount",
+  "tab_costs",
+  "costs",
+  "sec_cost_totals",
+  "total_estimated_cost",
+  "cb_cost",
+  "total_actual_cost",
+  "cb_cost2",
+  "cost_variance",
+  "sec_remarks",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "IMP-.YY.-.#####\nEXP-.YY.-.#####",
+   "reqd": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction",
+   "options": "Import\nExport",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Import"
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "Sea\nAir\nLand",
+   "reqd": 1,
+   "default": "Sea",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "load_type",
+   "fieldtype": "Select",
+   "label": "Load Type",
+   "options": "\nFCL\nLCL\nBreak Bulk\nAir Cargo\nCourier\nTruck"
+  },
+  {
+   "fieldname": "cb_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today",
+   "reqd": 1
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "label": "Responsible",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_head2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "default": "Draft",
+   "options": "Draft\nOrdered\nBooked\nShipped\nStuffed\nArrived\nD/O Released\nCleared\nReceived\nDeparted\nBL Released\nClosed"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_commercial",
+   "fieldtype": "Section Break",
+   "label": "Parties & Commercial"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "depends_on": "eval:doc.direction=='Import'",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "depends_on": "eval:doc.direction=='Export'",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "incoterm",
+   "fieldtype": "Link",
+   "label": "Incoterm",
+   "options": "Incoterm"
+  },
+  {
+   "fieldname": "letter_of_credit",
+   "fieldtype": "Link",
+   "label": "Letter of Credit",
+   "options": "Letter of Credit"
+  },
+  {
+   "fieldname": "cb_comm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "invoice_value",
+   "fieldtype": "Currency",
+   "label": "Invoice Value",
+   "options": "currency"
+  },
+  {
+   "fieldname": "cb_comm2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "forwarder",
+   "fieldtype": "Link",
+   "label": "Forwarder",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "carrier",
+   "fieldtype": "Link",
+   "label": "Carrier / Line / Airline",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "customs_broker",
+   "fieldtype": "Link",
+   "label": "Customs Broker",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "sec_orders",
+   "fieldtype": "Section Break",
+   "label": "Orders"
+  },
+  {
+   "fieldname": "orders",
+   "fieldtype": "Table",
+   "label": "Orders",
+   "options": "Trade Shipment Order"
+  },
+  {
+   "fieldname": "tab_route",
+   "fieldtype": "Tab Break",
+   "label": "Route & Dates"
+  },
+  {
+   "fieldname": "port_of_loading",
+   "fieldtype": "Link",
+   "label": "Port of Loading",
+   "options": "Trade Port",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "port_of_discharge",
+   "fieldtype": "Link",
+   "label": "Port of Discharge",
+   "options": "Trade Port",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_route",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vessel_or_flight",
+   "fieldtype": "Data",
+   "label": "Vessel / Flight"
+  },
+  {
+   "fieldname": "voyage_no",
+   "fieldtype": "Data",
+   "label": "Voyage No."
+  },
+  {
+   "fieldname": "sec_dates",
+   "fieldtype": "Section Break",
+   "label": "Dates"
+  },
+  {
+   "fieldname": "etd",
+   "fieldtype": "Date",
+   "label": "ETD"
+  },
+  {
+   "fieldname": "atd",
+   "fieldtype": "Date",
+   "label": "ATD (Departed)"
+  },
+  {
+   "fieldname": "cb_dates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "eta",
+   "fieldtype": "Date",
+   "label": "ETA",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ata",
+   "fieldtype": "Date",
+   "label": "ATA (Arrived / Discharged)"
+  },
+  {
+   "fieldname": "sec_routing",
+   "fieldtype": "Section Break",
+   "label": "Routing / Transshipment",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "routing",
+   "fieldtype": "Table",
+   "label": "Routing",
+   "options": "Trade Shipment Routing"
+  },
+  {
+   "fieldname": "tab_import",
+   "fieldtype": "Tab Break",
+   "label": "Import",
+   "depends_on": "eval:doc.direction=='Import'"
+  },
+  {
+   "fieldname": "acid_no",
+   "fieldtype": "Data",
+   "label": "ACID No.",
+   "description": "Advance Cargo Information (NAFEZA)"
+  },
+  {
+   "fieldname": "acid_date",
+   "fieldtype": "Date",
+   "label": "ACID Date"
+  },
+  {
+   "fieldname": "pre_alert_date",
+   "fieldtype": "Date",
+   "label": "Pre-alert Received"
+  },
+  {
+   "fieldname": "cb_imp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "arrival_notice_date",
+   "fieldtype": "Date",
+   "label": "Arrival Notice Date"
+  },
+  {
+   "fieldname": "do_no",
+   "fieldtype": "Data",
+   "label": "D/O No."
+  },
+  {
+   "fieldname": "do_release_date",
+   "fieldtype": "Date",
+   "label": "D/O Release Date"
+  },
+  {
+   "fieldname": "cb_imp2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_date",
+   "fieldtype": "Date",
+   "label": "Received in Warehouse",
+   "read_only": 1,
+   "description": "Set from the first submitted Purchase Receipt"
+  },
+  {
+   "fieldname": "landed_cost_voucher",
+   "fieldtype": "Link",
+   "label": "Landed Cost Voucher",
+   "options": "Landed Cost Voucher",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_export",
+   "fieldtype": "Tab Break",
+   "label": "Export",
+   "depends_on": "eval:doc.direction=='Export'"
+  },
+  {
+   "fieldname": "booking_no",
+   "fieldtype": "Data",
+   "label": "Booking No."
+  },
+  {
+   "fieldname": "booking_date",
+   "fieldtype": "Date",
+   "label": "Booking Date"
+  },
+  {
+   "fieldname": "si_sent_date",
+   "fieldtype": "Date",
+   "label": "Shipping Instructions Sent"
+  },
+  {
+   "fieldname": "cb_exp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "documents_cutoff",
+   "fieldtype": "Datetime",
+   "label": "Documents Cut-off"
+  },
+  {
+   "fieldname": "cargo_cutoff",
+   "fieldtype": "Datetime",
+   "label": "Cargo / CY Cut-off"
+  },
+  {
+   "fieldname": "vgm_cutoff",
+   "fieldtype": "Datetime",
+   "label": "VGM Cut-off"
+  },
+  {
+   "fieldname": "cb_exp2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "stuffing_date",
+   "fieldtype": "Date",
+   "label": "Stuffing Date"
+  },
+  {
+   "fieldname": "stuffing_place",
+   "fieldtype": "Data",
+   "label": "Stuffing Place"
+  },
+  {
+   "fieldname": "tab_docs",
+   "fieldtype": "Tab Break",
+   "label": "Documents & BL"
+  },
+  {
+   "fieldname": "mbl_no",
+   "fieldtype": "Data",
+   "label": "MBL / MAWB No."
+  },
+  {
+   "fieldname": "hbl_no",
+   "fieldtype": "Data",
+   "label": "HBL / HAWB No."
+  },
+  {
+   "fieldname": "cb_bl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bl_status",
+   "fieldtype": "Select",
+   "label": "BL Status",
+   "options": "\nDraft Sent\nApproved\nFinal Issued\nReleased"
+  },
+  {
+   "fieldname": "bl_release_type",
+   "fieldtype": "Select",
+   "label": "BL Release Type",
+   "options": "\nOriginal\nTelex Release\nSeaway Bill"
+  },
+  {
+   "fieldname": "bl_release_date",
+   "fieldtype": "Date",
+   "label": "BL Release Date"
+  },
+  {
+   "fieldname": "sec_checklist",
+   "fieldtype": "Section Break",
+   "label": "Document Checklist"
+  },
+  {
+   "fieldname": "documents",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Trade Shipment Document"
+  },
+  {
+   "fieldname": "sec_customs",
+   "fieldtype": "Section Break",
+   "label": "Customs"
+  },
+  {
+   "fieldname": "customs_entries",
+   "fieldtype": "Table",
+   "label": "Customs Entries",
+   "options": "Trade Shipment Customs Entry"
+  },
+  {
+   "fieldname": "tab_cargo",
+   "fieldtype": "Tab Break",
+   "label": "Cargo"
+  },
+  {
+   "fieldname": "containers",
+   "fieldtype": "Table",
+   "label": "Containers",
+   "options": "Trade Shipment Container"
+  },
+  {
+   "fieldname": "packages",
+   "fieldtype": "Table",
+   "label": "Packages",
+   "options": "Trade Shipment Package"
+  },
+  {
+   "fieldname": "sec_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_packages",
+   "fieldtype": "Int",
+   "label": "Total Packages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_gross_weight",
+   "fieldtype": "Float",
+   "label": "Total Gross Weight (kg)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_tot",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_cbm",
+   "fieldtype": "Float",
+   "label": "Total CBM",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "chargeable_weight",
+   "fieldtype": "Float",
+   "label": "Chargeable Weight (kg)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_tot2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_teu",
+   "fieldtype": "Float",
+   "label": "Total TEU",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_demurrage_amount",
+   "fieldtype": "Currency",
+   "label": "Total Demurrage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_costs",
+   "fieldtype": "Tab Break",
+   "label": "Costs"
+  },
+  {
+   "fieldname": "costs",
+   "fieldtype": "Table",
+   "label": "Costs",
+   "options": "Trade Shipment Cost"
+  },
+  {
+   "fieldname": "sec_cost_totals",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_estimated_cost",
+   "fieldtype": "Currency",
+   "label": "Total Estimated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_actual_cost",
+   "fieldtype": "Currency",
+   "label": "Total Actual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_cost2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_variance",
+   "fieldtype": "Currency",
+   "label": "Variance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_remarks",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Text",
+   "label": "Remarks"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 0,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-11-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Trade Shipment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Trade Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Import Export Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  },
+  {
+   "role": "Stock User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "report": 1,
+   "export": 0,
+   "print": 1,
+   "email": 0,
+   "share": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "direction,supplier,customer,mbl_no,booking_no,acid_no",
+ "allow_import": 1
+}

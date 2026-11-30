@@ -1,0 +1,24 @@
+frappe.ui.form.on("Sales Order", {
+	refresh(frm) {
+		if (frm.doc.docstatus !== 1 || !frappe.model.can_create("Trade Shipment")) return;
+		frm.add_custom_button(
+			__("Trade Shipment"),
+			() =>
+				frappe
+					.call({
+						method: "innomate_trade.shipment_core.doctype.trade_shipment.trade_shipment.make_shipment_from_order",
+						args: { source_doctype: "Sales Order", source_name: frm.doc.name },
+						freeze: true,
+					})
+					.then((r) => r.message && frappe.set_route("Form", "Trade Shipment", r.message)),
+			__("Create")
+		);
+		if (frm.doc.custom_trade_shipment) {
+			frm.add_custom_button(
+				__("Trade Shipment"),
+				() => frappe.set_route("Form", "Trade Shipment", frm.doc.custom_trade_shipment),
+				__("View")
+			);
+		}
+	},
+});

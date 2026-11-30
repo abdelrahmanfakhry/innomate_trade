@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "creation": "2026-11-30 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "container_no",
+  "container_type",
+  "seal_no",
+  "vgm_weight",
+  "gate_out_date",
+  "empty_return_date",
+  "cb1",
+  "free_days",
+  "demurrage_rate",
+  "demurrage_days",
+  "demurrage_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "container_no",
+   "fieldtype": "Data",
+   "label": "Container No.",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "container_type",
+   "fieldtype": "Link",
+   "label": "Type",
+   "options": "Trade Container Type",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "seal_no",
+   "fieldtype": "Data",
+   "label": "Seal No.",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "vgm_weight",
+   "fieldtype": "Float",
+   "label": "VGM (kg)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "gate_out_date",
+   "fieldtype": "Date",
+   "label": "Gate Out / Empty Pickup",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Export: empty pickup date. Import: full container gate-out from port."
+  },
+  {
+   "fieldname": "empty_return_date",
+   "fieldtype": "Date",
+   "label": "Empty Return",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "free_days",
+   "fieldtype": "Int",
+   "label": "Free Days",
+   "description": "Blank = container type or settings default"
+  },
+  {
+   "fieldname": "demurrage_rate",
+   "fieldtype": "Currency",
+   "label": "Rate / Day"
+  },
+  {
+   "fieldname": "demurrage_days",
+   "fieldtype": "Int",
+   "label": "Days Over Free Time",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "demurrage_amount",
+   "fieldtype": "Currency",
+   "label": "Demurrage Amount",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "issingle": 0,
+ "links": [],
+ "modified": "2026-11-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Trade Shipment Container",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "editable_grid": 1
+}
