@@ -59,6 +59,9 @@ innomate_trade.GLOSSARY = {
 innomate_trade.FIELD_HELP = {
 	"Trade Shipment": {
 		guide_html: "Follow the steps in order. Click a step to jump to its field.",
+		next_step: "The next thing to do on this shipment. Updated every time it is saved.",
+		progress: "Share of the steps already done for this shipment.",
+		responsible: "The person following this shipment.",
 		direction: "Import = goods you buy from abroad (from a Purchase Order). Export = goods you sell abroad (from a Sales Order).",
 		mode: "How the goods travel. It decides which ports, containers and checks apply.",
 		status: "Set automatically from the dates you enter. You never pick it by hand.",

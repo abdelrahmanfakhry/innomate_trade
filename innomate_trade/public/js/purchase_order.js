@@ -18,6 +18,9 @@ function innomate_trade_add_shipment_button(frm, doctype) {
 				.then((r) => r.message && frappe.set_route("Form", "Trade Shipment", r.message)),
 		__("Create")
 	);
+	if (!frm.doc.custom_trade_shipment) {
+		frm.set_intro(__("Shipping this order? Click <b>Create → Trade Shipment</b> to track it."), "blue");
+	}
 	if (frm.doc.custom_trade_shipment) {
 		frm.add_custom_button(
 			__("Trade Shipment"),

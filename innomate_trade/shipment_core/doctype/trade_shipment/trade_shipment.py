@@ -49,6 +49,7 @@ class TradeShipment(Document):
 		self.set_lc_deadline()
 		self.set_status()
 		self.validate_acid()
+		self.set_progress()
 
 	def on_update(self):
 		if self.letter_of_credit:
@@ -554,6 +555,66 @@ class TradeShipment(Document):
 				status = "Draft"
 		self.status = status
 
+	# ------------------------------------------------------------- guidance
+	def get_guide_steps(self):
+		"""Same steps as the guide panel on the form. Returns [(title, done), ...]."""
+		count = lambda dt: frappe.db.count(dt, {"custom_trade_shipment": self.name, "docstatus": 1}) if not self.is_new() else 0
+		costs = self.costs or []
+		docs = self.documents or []
+		mandatory_done = bool(docs) and all(cint(d.received) for d in docs if cint(d.mandatory))
+		costs_invoiced = bool(costs) and all(r.purchase_invoice for r in costs)
+		needs_lcv = any(cint(r.add_to_landed_cost) and r.purchase_invoice for r in costs)
+		cargo = bool(self.containers or self.packages)
+		cleared = any(ce.release_date for ce in self.customs_entries)
+		route = bool(self.port_of_loading and self.port_of_discharge and self.etd)
+		closed = self.status == "Closed"
+		if self.direction == "Export":
+			steps = [
+				(_("Link the Sales Order"), bool(self.orders)),
+				(_("Route and plan dates"), route),
+				(_("Book with the carrier"), bool(self.booking_no)),
+				(_("Containers and packages"), cargo),
+			]
+			if self.mode != "Air":
+				steps.append((_("Stuffing"), bool(self.stuffing_date)))
+			steps += [
+				(_("Delivery Note"), count("Delivery Note") > 0),
+				(_("Export customs"), cleared),
+				(_("Departure"), bool(self.atd)),
+				(_("BL released"), bool(self.bl_release_date)),
+				(_("Cost invoices"), costs_invoiced),
+				(_("Documents received"), mandatory_done),
+				(_("Close the shipment"), closed),
+			]
+			return steps
+		steps = [
+			(_("Link the Purchase Order"), bool(self.orders)),
+			(_("Route and plan dates"), route),
+		]
+		if self.mode != "Land":
+			steps.append((_("Register ACID (NAFEZA)"), bool(self.acid_no)))
+		steps += [
+			(_("Containers and packages"), cargo),
+			(_("Estimated costs"), bool(costs)),
+			(_("Departure"), bool(self.atd)),
+			(_("Arrival"), bool(self.ata)),
+			(_("Delivery Order released"), bool(self.do_release_date)),
+			(_("Customs clearance"), cleared),
+			(_("Cost invoices"), costs_invoiced),
+			(_("Receive the goods"), bool(self.received_date)),
+			(_("Landed cost"), bool(self.received_date) and (not needs_lcv or bool(self.landed_cost_voucher))),
+			(_("Documents received"), mandatory_done),
+			(_("Close the shipment"), closed),
+		]
+		return steps
+
+	def set_progress(self):
+		steps = self.get_guide_steps()
+		done = sum(1 for _title, ok in steps if ok)
+		self.progress = flt(done * 100 / len(steps), 0) if steps else 0
+		pending = next((title for title, ok in steps if not ok), None)
+		self.next_step = pending or _("Done")
+
 	# ---------------------------------------------------------------- closing
 	def get_close_blockers(self):
 		blockers = []
@@ -598,6 +659,13 @@ def close_shipment(name):
 	doc.status = "Closed"
 	doc.save()
 	return doc.status
+
+
+@frappe.whitelist()
+def get_close_check(name):
+	"""For the 'What's missing to close?' button."""
+	doc = _get_shipment(name, "read")
+	return doc.get_close_blockers()
 
 
 @frappe.whitelist()

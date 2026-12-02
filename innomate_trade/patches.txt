@@ -5,3 +5,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 innomate_trade.patches.create_package_types_from_existing
 innomate_trade.patches.set_customs_settings_defaults
+innomate_trade.patches.set_shipment_progress

@@ -1,7 +1,7 @@
 {
  "chart_name": "Shipments by Mode",
  "chart_type": "Group By",
- "creation": "2026-12-02 12:00:00.000000",
+ "creation": "2026-12-02 20:00:00.000000",
  "docstatus": 0,
  "doctype": "Dashboard Chart",
  "document_type": "Trade Shipment",
@@ -10,7 +10,7 @@
  "idx": 0,
  "is_public": 1,
  "is_standard": 1,
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Shipments by Mode",

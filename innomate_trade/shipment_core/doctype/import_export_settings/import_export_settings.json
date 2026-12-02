@@ -1,9 +1,11 @@
 {
  "actions": [],
- "creation": "2026-12-02 12:00:00.000000",
+ "creation": "2026-12-02 20:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "sec_setup",
+  "setup_html",
   "sec_general",
   "require_acid",
   "air_volumetric_divisor",
@@ -32,6 +34,16 @@
   "document_requirements"
  ],
  "fields": [
+  {
+   "fieldname": "sec_setup",
+   "fieldtype": "Section Break",
+   "label": "Setup Checklist"
+  },
+  {
+   "fieldname": "setup_html",
+   "fieldtype": "HTML",
+   "label": "Setup Checklist"
+  },
   {
    "fieldname": "sec_general",
    "fieldtype": "Section Break",
@@ -182,7 +194,7 @@
  "istable": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Import Export Settings",

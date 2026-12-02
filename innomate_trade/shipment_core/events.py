@@ -106,10 +106,20 @@ def purchase_receipt_on_cancel(doc, method=None):
 def landed_cost_voucher_on_submit(doc, method=None):
 	ship = _shipment(doc)
 	if ship:
-		ship.db_set("landed_cost_voucher", doc.name)
+		ship.landed_cost_voucher = doc.name
+		_save(ship)
 
 
 def landed_cost_voucher_on_cancel(doc, method=None):
 	ship = _shipment(doc)
 	if ship and ship.landed_cost_voucher == doc.name:
-		ship.db_set("landed_cost_voucher", None)
+		ship.landed_cost_voucher = None
+		_save(ship)
+
+
+# ------------------------------------------------------- Delivery Note
+def delivery_note_on_change(doc, method=None):
+	"""Refresh the shipment's guide progress when its delivery note is submitted or cancelled."""
+	ship = _shipment(doc)
+	if ship and ship.status != "Closed":
+		_save(ship)

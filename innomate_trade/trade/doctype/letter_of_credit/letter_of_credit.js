@@ -12,6 +12,15 @@ frappe.ui.form.on("Letter of Credit", {
 		});
 	},
 	refresh(frm) {
+		const tips = {
+			Draft: __("Fill in the bank's LC details, then set Status to <b>Opened</b> when the bank issues it."),
+			Opened: __("Link this LC on the Purchase / Sales Order or the shipment. Usage and balance update automatically."),
+			Amended: __("Amended by the bank. Check amount, dates and tolerance match the amendment."),
+			Utilized: __("The full amount (plus tolerance) is used by shipments. Set to <b>Closed</b> once settled with the bank."),
+			Expired: __("Past its expiry date. Amend it with the bank or set it to <b>Closed</b>."),
+			Closed: __("Closed: it can no longer be linked to shipments."),
+		};
+		if (tips[frm.doc.status]) frm.set_intro(tips[frm.doc.status], frm.doc.status === "Expired" ? "red" : "blue");
 		if (!frm.is_new()) {
 			frm.add_custom_button(__("Shipments"), () =>
 				frappe.set_route("List", "Trade Shipment", { letter_of_credit: frm.doc.name })

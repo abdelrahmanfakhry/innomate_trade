@@ -36,6 +36,10 @@ doc_events = {
 		"on_submit": "innomate_trade.shipment_core.events.purchase_receipt_on_submit",
 		"on_cancel": "innomate_trade.shipment_core.events.purchase_receipt_on_cancel",
 	},
+	"Delivery Note": {
+		"on_submit": "innomate_trade.shipment_core.events.delivery_note_on_change",
+		"on_cancel": "innomate_trade.shipment_core.events.delivery_note_on_change",
+	},
 	"Landed Cost Voucher": {
 		"on_submit": "innomate_trade.shipment_core.events.landed_cost_voucher_on_submit",
 		"on_cancel": "innomate_trade.shipment_core.events.landed_cost_voucher_on_cancel",

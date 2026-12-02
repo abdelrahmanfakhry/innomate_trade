@@ -1,6 +1,6 @@
 {
  "actions": [],
- "creation": "2026-12-02 12:00:00.000000",
+ "creation": "2026-12-02 20:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -18,6 +18,8 @@
   "cb_head2",
   "status",
   "title",
+  "next_step",
+  "progress",
   "sec_commercial",
   "supplier",
   "customer",
@@ -200,7 +202,9 @@
    "fieldname": "responsible",
    "fieldtype": "Link",
    "label": "Responsible",
-   "options": "User"
+   "options": "User",
+   "default": "__user",
+   "description": "Person following this shipment; receives its alerts"
   },
   {
    "fieldname": "cb_head2",
@@ -223,6 +227,23 @@
    "label": "Title",
    "hidden": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "next_step",
+   "fieldtype": "Data",
+   "label": "Next Step",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1,
+   "description": "What to do next on this shipment"
+  },
+  {
+   "fieldname": "progress",
+   "fieldtype": "Percent",
+   "label": "Progress",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "sec_commercial",
@@ -339,14 +360,17 @@
    "fieldtype": "Link",
    "label": "Port of Loading (POL)",
    "options": "Trade Port",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.atd",
+   "description": "Required once the shipment has departed"
   },
   {
    "fieldname": "port_of_discharge",
    "fieldtype": "Link",
    "label": "Port of Discharge (POD)",
    "options": "Trade Port",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.atd"
   },
   {
    "fieldname": "cb_route",
@@ -355,12 +379,14 @@
   {
    "fieldname": "vessel_or_flight",
    "fieldtype": "Data",
-   "label": "Vessel / Flight"
+   "label": "Vessel / Flight",
+   "placeholder": "e.g. MSC ALINA or MS 985"
   },
   {
    "fieldname": "voyage_no",
    "fieldtype": "Data",
-   "label": "Voyage No."
+   "label": "Voyage No.",
+   "placeholder": "e.g. 245W"
   },
   {
    "fieldname": "sec_dates",
@@ -436,6 +462,8 @@
    "fieldtype": "Data",
    "label": "ACID No.",
    "depends_on": "eval:doc.mode!='Land'",
+   "placeholder": "From NAFEZA",
+   "mandatory_depends_on": "eval:doc.direction=='Import' && doc.mode!='Land' && doc.ata",
    "description": "Advance Cargo Information Declaration from NAFEZA. Required for sea / air imports before Arrived."
   },
   {
@@ -463,6 +491,7 @@
    "fieldname": "do_no",
    "fieldtype": "Data",
    "label": "D/O No.",
+   "placeholder": "From the line / airline",
    "description": "Delivery Order from the shipping line / airline"
   },
   {
@@ -499,7 +528,9 @@
   {
    "fieldname": "booking_no",
    "fieldtype": "Data",
-   "label": "Booking No."
+   "label": "Booking No.",
+   "placeholder": "From the carrier or forwarder",
+   "mandatory_depends_on": "eval:doc.direction=='Export' && doc.atd"
   },
   {
    "fieldname": "booking_date",
@@ -557,6 +588,7 @@
    "fieldname": "mbl_no",
    "fieldtype": "Data",
    "label": "MBL / MAWB No.",
+   "placeholder": "e.g. MEDU1234567",
    "description": "Master bill from the carrier"
   },
   {
@@ -691,7 +723,8 @@
    "fieldname": "sec_util",
    "fieldtype": "Section Break",
    "label": "Container Utilization",
-   "depends_on": "eval:doc.mode!='Air'"
+   "depends_on": "eval:doc.mode!='Air'",
+   "collapsible": 1
   },
   {
    "fieldname": "container_capacity_cbm",
@@ -843,7 +876,7 @@
  "istable": 0,
  "issingle": 0,
  "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-02 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Trade Shipment",

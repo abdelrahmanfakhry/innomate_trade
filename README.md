@@ -2,7 +2,7 @@
 
 Import & export management for **manufacturers** on ERPNext: one shipment file per import or export, linked to Purchase / Sales Orders, with customs, ACI (NAFEZA), demurrage, letters of credit and automatic landed cost.
 
-**Version 0.3.0 · Compatible with Frappe / ERPNext v15 and v16.**
+**Version 0.4.0 · Compatible with Frappe / ERPNext v15 and v16.**
 
 ## Installation
 
@@ -46,6 +46,22 @@ The installer:
 2. Booking No., cut-offs, stuffing, containers / VGM, export customs, BL status and release
 3. **Create → Delivery Note** from the shipment; book freight and export costs with Purchase Invoices linked to the shipment
 4. **Close Shipment** after BL release
+
+## Built for first-time users (v0.4.0)
+
+Nobody needs training to use it. The screen always says what to do next:
+
+- **"What to do now" box** at the top of each shipment: the next step, why, and a button that does it (Create Purchase Receipt, Enter a supplier bill, Create Landed Cost Voucher, Close Shipment...) or jumps to the right field.
+- **Next Step and Progress columns** in the shipment list, so a manager sees where every shipment stands without opening it.
+- **Warnings at the top of the form** in plain words: ETA passed but no ATA, ETD passed but no ATD, no ACID yet, D/O not released 3 days before arrival, container free time ending or passed, cut-off in 2 days, LC documents deadline, cargo over container capacity.
+- **Help menu → Take a Tour**: a guided tour that highlights each important field and explains it, adapted to import / export and the mode.
+- **Help menu → How this screen works**: what goes on each tab, in one page.
+- **What's missing to close?** button: lists exactly what is left before the shipment can be closed.
+- **Only the buttons that make sense** are shown (no Landed Cost Voucher before goods are received, no cost-invoice button without cost lines, Reopen only for Trade Managers).
+- **Required when it matters**: ports become required once the shipment departs, ACID once a sea / air import arrives, Booking No. once an export departs.
+- **Examples inside empty fields** (container No., BL No., vessel, booking).
+- **Setup checklist** on Import Export Settings: what is still missing before the first shipment (expense accounts on cost items, duty % on items, exchange rates, user roles...), each with an Open button.
+- **Hints on orders and LCs**: a submitted PO / SO reminds you to create the shipment; each LC status explains what to do next.
 
 ## User experience (v0.3.0)
 
