@@ -2,7 +2,7 @@
 
 Import & export management for **manufacturers** on ERPNext: one shipment file per import or export, linked to Purchase / Sales Orders, with customs, ACI (NAFEZA), demurrage, letters of credit and automatic landed cost.
 
-**Version 0.4.0 · Compatible with Frappe / ERPNext v15 and v16.**
+**Version 0.5.0 · Compatible with Frappe / ERPNext v15 and v16 · English and Arabic.**
 
 ## Installation
 
@@ -46,6 +46,12 @@ The installer:
 2. Booking No., cut-offs, stuffing, containers / VGM, export customs, BL status and release
 3. **Create → Delivery Note** from the shipment; book freight and export costs with Purchase Invoices linked to the shipment
 4. **Close Shipment** after BL release
+
+## Arabic (v0.5.0)
+
+The whole app is translated into Modern Standard Arabic: screens, field labels, help texts, statuses, buttons, the step-by-step guide, the tour, warnings and error messages, reports, dashboard cards and charts, the workspace and the packing list. Trade abbreviations (ETD, ATA, VGM, CBM, TEU, POL...) are kept as used in the industry, and the hover help explains each one in Arabic.
+
+To use it: **User → Language → Arabic (ar)** (or set the default language in System Settings). The layout switches to right-to-left automatically. Translations live in `innomate_trade/translations/ar.csv`; edit a line there to change a wording.
 
 ## Built for first-time users (v0.4.0)
 

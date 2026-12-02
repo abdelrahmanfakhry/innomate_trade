@@ -113,13 +113,13 @@ innomate_trade.explain = function (text) {
 			const re = new RegExp(`(^|[^A-Za-z0-9/])${esc}([^A-Za-z0-9/]|$)`);
 			if (re.test(plain) && !found.some((f) => f.includes(key))) found.push(key);
 		});
-	return found.map((k) => `${k}: ${innomate_trade.GLOSSARY[k]}`);
+	return found.map((k) => `${k}: ${__(innomate_trade.GLOSSARY[k])}`);
 };
 
 innomate_trade.tooltip_for = function (doctype, df) {
 	const parts = [];
 	const help = (innomate_trade.FIELD_HELP[doctype] || {})[df.fieldname];
-	if (help) parts.push(help);
+	if (help) parts.push(__(help));
 	innomate_trade.explain(df.label).forEach((line) => {
 		if (!parts.includes(line)) parts.push(line);
 	});
