@@ -1,0 +1,22 @@
+{
+ "aggregate_function_based_on": "",
+ "creation": "2026-12-02 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Trade Shipment",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Trade Shipment\", \"direction\", \"=\", \"Import\", false], [\"Trade Shipment\", \"status\", \"in\", [\"Arrived\", \"D/O Released\"], false]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Awaiting Customs Clearance",
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Awaiting Customs Clearance",
+ "owner": "Administrator",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

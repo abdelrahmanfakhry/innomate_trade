@@ -1,0 +1,56 @@
+{
+ "cards": [
+  {
+   "card": "Open Shipments"
+  },
+  {
+   "card": "Imports In Transit"
+  },
+  {
+   "card": "Awaiting Customs Clearance"
+  },
+  {
+   "card": "Open Exports"
+  },
+  {
+   "card": "Estimated Demurrage"
+  },
+  {
+   "card": "Open Letters of Credit"
+  }
+ ],
+ "charts": [
+  {
+   "chart": "Shipments per Month",
+   "width": "Full"
+  },
+  {
+   "chart": "Shipments by Status",
+   "width": "Half"
+  },
+  {
+   "chart": "Shipments by Mode",
+   "width": "Half"
+  },
+  {
+   "chart": "Logistics Cost per Month",
+   "width": "Full"
+  },
+  {
+   "chart": "Demurrage per Month",
+   "width": "Full"
+  }
+ ],
+ "creation": "2026-12-02 12:00:00.000000",
+ "dashboard_name": "Import Export",
+ "docstatus": 0,
+ "doctype": "Dashboard",
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "modified": "2026-12-02 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Shipment Core",
+ "name": "Import Export",
+ "owner": "Administrator"
+}

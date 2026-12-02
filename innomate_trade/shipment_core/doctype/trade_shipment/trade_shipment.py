@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Innomate and contributors
 # For license information, please see license.txt
 
+import re
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -15,6 +17,9 @@ POST_SHIPPED_IMPORT = ("Arrived", "D/O Released", "Cleared", "Received")
 BUYER_PAYS_FREIGHT = {"EXW", "FCA", "FAS", "FOB"}
 BUYER_PAYS_INSURANCE = BUYER_PAYS_FREIGHT | {"CFR", "CPT"}
 NOT_CAPITALISED = {"Import VAT"}
+SELLER_PAYS_FREIGHT = {"CFR", "CIF", "CPT", "CIP", "DAP", "DPU", "DDP"}
+LOAD_TYPE_MODE = {"FCL": "Sea", "LCL": "Sea", "Break Bulk": "Sea", "Air Cargo": "Air", "Courier": "Air", "Truck": "Land"}
+CONTAINER_NO = re.compile(r"^[A-Z]{4}[0-9]{7}$")
 
 
 def get_settings():
@@ -32,6 +37,7 @@ class TradeShipment(Document):
 		self.validate_orders()
 		self.set_title()
 		self.set_exchange_rate()
+		self.validate_logic()
 		self.calculate_packages()
 		self.calculate_containers()
 		self.calculate_utilization()
@@ -125,6 +131,164 @@ class TradeShipment(Document):
 				_("ACID No. is required before an import shipment can be marked {0}.").format(self.status),
 				title=_("ACID Missing"),
 			)
+
+	def onload(self):
+		counts = {}
+		for doctype in ("Purchase Receipt", "Purchase Invoice", "Delivery Note", "Sales Invoice", "Landed Cost Voucher"):
+			counts[doctype] = frappe.db.count(doctype, {"custom_trade_shipment": self.name, "docstatus": 1})
+		self.set_onload("linked_counts", counts)
+
+	def validate_logic(self):
+		"""Business-logic checks. Errors block the save; warnings are shown once, together."""
+		errors, warnings = [], []
+		now = getdate(today())
+
+		def d(value):
+			return getdate(value) if value else None
+
+		# actual dates cannot be in the future
+		for field, label in (
+			("atd", _("ATD (actual departure)")),
+			("ata", _("ATA (actual arrival)")),
+			("do_release_date", _("D/O release date")),
+			("bl_release_date", _("BL release date")),
+		):
+			if d(self.get(field)) and d(self.get(field)) > now:
+				errors.append(_("{0} cannot be in the future ({1}).").format(label, self.get(field)))
+
+		# date sequences
+		if d(self.etd) and d(self.eta) and d(self.eta) < d(self.etd):
+			errors.append(_("ETA ({0}) cannot be before ETD ({1}).").format(self.eta, self.etd))
+		if d(self.atd) and d(self.ata) and d(self.ata) < d(self.atd):
+			errors.append(_("ATA ({0}) cannot be before ATD ({1}).").format(self.ata, self.atd))
+		if self.direction == "Import":
+			if d(self.ata) and d(self.do_release_date) and d(self.do_release_date) < d(self.ata):
+				warnings.append(_("D/O was released ({0}) before the arrival date ATA ({1}).").format(self.do_release_date, self.ata))
+			if d(self.acid_date) and d(self.atd) and d(self.acid_date) > d(self.atd):
+				warnings.append(_("ACID date ({0}) is after ATD ({1}); the ACID must be issued before shipping.").format(self.acid_date, self.atd))
+		else:
+			if d(self.stuffing_date) and d(self.atd) and d(self.atd) < d(self.stuffing_date):
+				errors.append(_("ATD ({0}) cannot be before the stuffing date ({1}).").format(self.atd, self.stuffing_date))
+			if d(self.bl_release_date) and d(self.atd) and d(self.bl_release_date) < d(self.atd):
+				errors.append(_("BL release date ({0}) cannot be before ATD ({1}).").format(self.bl_release_date, self.atd))
+			if d(self.bl_release_date) and not self.atd:
+				errors.append(_("Enter ATD before the BL release date."))
+			if d(self.booking_date) and d(self.stuffing_date) and d(self.stuffing_date) < d(self.booking_date):
+				warnings.append(_("Stuffing date ({0}) is before the booking date ({1}).").format(self.stuffing_date, self.booking_date))
+			plan = d(self.etd)
+			for field, label in (("documents_cutoff", _("Documents cut-off")), ("cargo_cutoff", _("Cargo cut-off")), ("vgm_cutoff", _("VGM cut-off"))):
+				if plan and self.get(field) and d(self.get(field)) > plan:
+					warnings.append(_("{0} is after ETD ({1}).").format(label, self.etd))
+		for ce in self.customs_entries:
+			if d(ce.release_date) and d(ce.declaration_date) and d(ce.release_date) < d(ce.declaration_date):
+				errors.append(_("Customs row {0}: release date cannot be before the declaration date.").format(ce.idx))
+			if d(ce.release_date) and d(ce.release_date) > now:
+				errors.append(_("Customs row {0}: release date cannot be in the future.").format(ce.idx))
+
+		# mode, load type and ports
+		if self.load_type and LOAD_TYPE_MODE.get(self.load_type) and LOAD_TYPE_MODE[self.load_type] != self.mode:
+			errors.append(_("Load type {0} is only for {1} shipments.").format(self.load_type, LOAD_TYPE_MODE[self.load_type]))
+		if self.port_of_loading and self.port_of_loading == self.port_of_discharge:
+			errors.append(_("Port of loading and port of discharge cannot be the same."))
+		for field in ("port_of_loading", "port_of_discharge"):
+			port = self.get(field)
+			if port:
+				port_mode = frappe.get_cached_value("Trade Port", port, "mode")
+				if port_mode and port_mode != self.mode:
+					errors.append(_("{0} is set up for {1} shipments, but this is a {2} shipment.").format(port, port_mode, self.mode))
+
+		# containers
+		if self.mode == "Air" and self.containers:
+			errors.append(_("Air shipments cannot have containers. Use the Packages table."))
+		seen = set()
+		for c in self.containers:
+			if c.container_no:
+				c.container_no = re.sub(r"[\s-]", "", c.container_no).upper()
+				if c.container_no in seen:
+					errors.append(_("Container {0} is listed twice.").format(c.container_no))
+				seen.add(c.container_no)
+				if not CONTAINER_NO.match(c.container_no):
+					warnings.append(_("Container No. {0} is not in the standard format (4 letters + 7 digits).").format(c.container_no))
+			if d(c.gate_out_date) and d(c.empty_return_date) and d(c.empty_return_date) < d(c.gate_out_date):
+				errors.append(_("Container row {0}: empty return cannot be before gate out.").format(c.idx))
+			if flt(c.vgm_weight) < 0 or cint(c.free_days) < 0 or flt(c.demurrage_rate) < 0:
+				errors.append(_("Container row {0}: VGM, free days and rate cannot be negative.").format(c.idx))
+			if self.direction == "Export" and self.atd and self.mode == "Sea" and not flt(c.vgm_weight):
+				warnings.append(_("Container {0} has no VGM weight; VGM is required before loading.").format(c.container_no or c.idx))
+
+		# packages
+		for p in self.packages:
+			if cint(p.qty) <= 0:
+				errors.append(_("Package row {0}: quantity must be at least 1.").format(p.idx))
+			if min(flt(p.length_cm), flt(p.width_cm), flt(p.height_cm), flt(p.gross_weight_kg)) < 0:
+				errors.append(_("Package row {0}: dimensions and weight cannot be negative.").format(p.idx))
+
+		# money
+		if flt(self.invoice_value) < 0:
+			errors.append(_("Invoice value cannot be negative."))
+		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+		if self.currency and self.currency != company_currency and not flt(self.exchange_rate):
+			warnings.append(_("No exchange rate found for {0} to {1}. Enter it, or add a Currency Exchange record.").format(self.currency, company_currency))
+
+		# costs
+		pending = set()
+		for row in self.costs:
+			if flt(row.estimated_amount) < 0:
+				errors.append(_("Cost row {0}: estimated amount cannot be negative.").format(row.idx))
+			if row.cost_item and frappe.get_cached_value("Item", row.cost_item, "is_stock_item"):
+				errors.append(_("Cost row {0}: {1} is a stock item. Cost lines must use non-stock service items.").format(row.idx, row.cost_item))
+			key = (row.cost_item, row.supplier)
+			if not row.purchase_invoice:
+				if key in pending:
+					warnings.append(_("{0} from {1} is listed twice without an invoice.").format(row.cost_item, row.supplier or _("no supplier")))
+				pending.add(key)
+		incoterm = (self.incoterm or "").upper()
+		has_freight = any(
+			frappe.get_cached_value("Item", r.cost_item, "custom_trade_cost_type") == "Freight" for r in self.costs if r.cost_item
+		)
+		if has_freight and self.direction == "Import" and incoterm in SELLER_PAYS_FREIGHT:
+			warnings.append(_("Under {0} the seller pays the main freight. Check the freight cost line.").format(incoterm))
+		if has_freight and self.direction == "Export" and incoterm in BUYER_PAYS_FREIGHT:
+			warnings.append(_("Under {0} the buyer pays the main freight. Check the freight cost line.").format(incoterm))
+
+		# letter of credit
+		if self.letter_of_credit:
+			lc = frappe.db.get_value(
+				"Letter of Credit", self.letter_of_credit,
+				["lc_type", "company", "supplier", "customer", "status", "expiry_date"], as_dict=True,
+			)
+			if lc:
+				if lc.lc_type != self.direction:
+					errors.append(_("{0} is an {1} LC; this is an {2} shipment.").format(self.letter_of_credit, lc.lc_type, self.direction))
+				if lc.company != self.company:
+					errors.append(_("{0} belongs to company {1}.").format(self.letter_of_credit, lc.company))
+				party = self.supplier if self.direction == "Import" else self.customer
+				lc_party = lc.supplier if self.direction == "Import" else lc.customer
+				if party and lc_party and party != lc_party:
+					errors.append(_("{0} is for {1}, not {2}.").format(self.letter_of_credit, lc_party, party))
+				if lc.status == "Closed":
+					errors.append(_("{0} is closed.").format(self.letter_of_credit))
+				elif lc.status == "Expired" or (lc.expiry_date and getdate(lc.expiry_date) < now):
+					warnings.append(_("{0} has expired.").format(self.letter_of_credit))
+
+		# orders vs party
+		parties = {r.party for r in self.orders if r.party}
+		party = self.supplier if self.direction == "Import" else self.customer
+		if party and parties and party not in parties:
+			errors.append(_("The {0} ({1}) does not match the party on the linked orders.").format(
+				_("supplier") if self.direction == "Import" else _("customer"), party))
+		elif len(parties) > 1:
+			warnings.append(_("The linked orders are for different parties: {0}.").format(", ".join(sorted(parties))))
+
+		# documents: received needs a date
+		for doc in self.documents:
+			if cint(doc.received) and not doc.received_date:
+				doc.received_date = today()
+
+		if errors:
+			frappe.throw("<br>".join("• " + e for e in errors), title=_("Please correct the shipment"))
+		if warnings:
+			frappe.msgprint("<br>".join("• " + w for w in warnings), title=_("Please check"), indicator="orange")
 
 	# ----------------------------------------------------------- calculations
 	def calculate_packages(self):

@@ -15,6 +15,9 @@ after_migrate = "innomate_trade.setup.install.after_migrate"
 before_uninstall = "innomate_trade.setup.install.before_uninstall"
 setup_wizard_complete = "innomate_trade.setup.install.after_setup_wizard"
 
+# Desk assets: hover glossary for abbreviations (all trade forms, reports, lists)
+app_include_js = ["/assets/innomate_trade/js/innomate_trade.js"]
+
 # Client scripts on standard DocTypes
 # -----------------------------------
 doctype_js = {

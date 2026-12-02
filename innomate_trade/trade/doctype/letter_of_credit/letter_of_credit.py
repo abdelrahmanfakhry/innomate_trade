@@ -4,18 +4,29 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, getdate, today
+from frappe.utils import cint, flt, getdate, today
 
 ORDER_DOCTYPE = {"Import": "Purchase Order", "Export": "Sales Order"}
 
 
 class LetterofCredit(Document):
 	def validate(self):
+		self.validate_amounts()
 		self.validate_party()
 		self.validate_dates()
 		self.validate_orders()
 		self.set_utilization()
 		self.set_status()
+
+	def validate_amounts(self):
+		if flt(self.amount) <= 0:
+			frappe.throw(_("LC Amount must be greater than zero."))
+		if not 0 <= flt(self.tolerance_percent) <= 100:
+			frappe.throw(_("Tolerance % must be between 0 and 100."))
+		if flt(self.lc_margin_amount) < 0 or flt(self.bank_charges) < 0:
+			frappe.throw(_("LC margin and bank charges cannot be negative."))
+		if self.payment_terms == "Deferred" and cint(self.deferred_days) <= 0:
+			frappe.throw(_("Enter the number of deferred days for a deferred LC."))
 
 	def validate_party(self):
 		if self.lc_type == "Import":
@@ -33,11 +44,32 @@ class LetterofCredit(Document):
 
 	def validate_orders(self):
 		expected = ORDER_DOCTYPE[self.lc_type]
+		party_field = "supplier" if self.lc_type == "Import" else "customer"
+		lc_party = self.get(party_field)
 		for row in self.orders:
 			if row.reference_doctype != expected:
 				frappe.throw(_("Row {0}: {1} LCs can only link {2}.").format(row.idx, self.lc_type, expected))
+			order = frappe.db.get_value(
+				row.reference_doctype, row.reference_name,
+				["docstatus", "company", "currency", "grand_total", party_field], as_dict=True,
+			)
+			if not order:
+				frappe.throw(_("Row {0}: {1} not found.").format(row.idx, row.reference_name))
+			if order.docstatus == 2:
+				frappe.throw(_("Row {0}: {1} is cancelled.").format(row.idx, row.reference_name))
+			if order.company != self.company:
+				frappe.throw(_("Row {0}: {1} belongs to another company.").format(row.idx, row.reference_name))
+			if lc_party and order.get(party_field) != lc_party:
+				frappe.throw(_("Row {0}: {1} is for {2}, not {3}.").format(row.idx, row.reference_name, order.get(party_field), lc_party))
+			if order.currency != self.currency:
+				frappe.msgprint(
+					_("Row {0}: {1} is in {2}, the LC is in {3}.").format(row.idx, row.reference_name, order.currency, self.currency),
+					indicator="orange", alert=True,
+				)
 			if not flt(row.amount):
-				row.amount = frappe.db.get_value(row.reference_doctype, row.reference_name, "grand_total")
+				row.amount = order.grand_total
+		if self.orders and sum(flt(r.amount) for r in self.orders) > flt(self.amount) * (1 + flt(self.tolerance_percent) / 100):
+			frappe.msgprint(_("The linked orders total more than the LC amount including tolerance."), indicator="orange", alert=True)
 
 	def set_utilization(self):
 		self.utilized_amount = get_utilized_amount(self.name, self.currency) if not self.is_new() else 0

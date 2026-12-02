@@ -2,7 +2,7 @@
 
 Import & export management for **manufacturers** on ERPNext: one shipment file per import or export, linked to Purchase / Sales Orders, with customs, ACI (NAFEZA), demurrage, letters of credit and automatic landed cost.
 
-**Version 0.2.0 · Compatible with Frappe / ERPNext v15 and v16.**
+**Version 0.3.0 · Compatible with Frappe / ERPNext v15 and v16.**
 
 ## Installation
 
@@ -27,7 +27,7 @@ The installer:
 | Shipment Core | Trade Port, Trade Container Type | Masters |
 | Shipment Core | Import Export Settings | ACID rule, free days, demurrage rate, landed cost basis, alert days, default document checklist |
 | Trade | **Letter of Credit** | Import / export LCs with amount, tolerance, utilization from shipments, dates and status |
-| Reports | Shipments In Transit, Shipment Cost Analysis, Letter of Credit Register | |
+| Reports | 9 reports (see Dashboards and reports) | |
 | Workspace | Import Export | Shortcuts, links and reports |
 | Print Format | Trade Shipment Packing List | |
 
@@ -46,6 +46,43 @@ The installer:
 2. Booking No., cut-offs, stuffing, containers / VGM, export customs, BL status and release
 3. **Create → Delivery Note** from the shipment; book freight and export costs with Purchase Invoices linked to the shipment
 4. **Close Shipment** after BL release
+
+## User experience (v0.3.0)
+
+- **Step-by-step guide** at the top of every Trade Shipment: a progress bar, each step ticked off automatically, the next step highlighted, and a click on a step jumps to its field. Import and export have their own steps; steps that don't apply (ACID on land, stuffing on air) are hidden. Can be collapsed per user.
+- **Hover help on every abbreviation** (ACID, D/O, ETD, ATA, MBL, VGM, CBM, TEU, W/M, LC, CIF, FOB, POL...): dotted labels show the meaning on hover, in forms, table column headers, report columns and list views. Key fields also have their own explanation.
+- **Fields that don't apply are hidden**: containers and utilization on air shipments, VGM cut-off off sea, W/M only on sea, ACID not on land.
+- **Connections tab** on Trade Shipment (orders, receipts, invoices, delivery notes, landed cost vouchers, journal entries) and on Letter of Credit (orders and shipments).
+
+## Validations
+
+Errors block the save; warnings show once, together, and the save goes through.
+
+| Check | Result |
+|---|---|
+| Actual dates (ATD, ATA, D/O release, BL release, customs release) in the future | Error |
+| ETA before ETD · ATA before ATD · export ATD before stuffing · BL release before ATD | Error |
+| Customs release before declaration · empty return before gate out | Error |
+| Port of loading = port of discharge · port mode ≠ shipment mode | Error |
+| Load type not valid for the mode (e.g. FCL on air) · containers on an air shipment | Error |
+| Same container twice · package qty < 1 · negative sizes, weights, amounts | Error |
+| Stock item used as a cost line | Error |
+| LC of the wrong type, company or party, or a closed LC | Error |
+| Supplier / customer different from the linked orders | Error |
+| LC amount ≤ 0, tolerance outside 0–100%, deferred LC with no days | Error |
+| Settings: rates outside 0–100%, negative days, duplicate checklist documents | Error |
+| D/O released before ATA · ACID date after ATD · cut-off after ETD | Warning |
+| Container No. not in 4 letters + 7 digits format · no VGM on a departed sea export | Warning |
+| Freight cost line when the Incoterm says the other party pays freight | Warning |
+| Expired LC · missing exchange rate · orders for different parties · duplicate un-invoiced cost | Warning |
+
+Container numbers are cleaned automatically (spaces and dashes removed, upper case), and ticking a document as received fills today's date.
+
+## Dashboards and reports
+
+- **Workspace** *Import Export*: 6 number cards (Open Shipments, Imports In Transit, Awaiting Customs Clearance, Open Exports, Estimated Demurrage, Open Letters of Credit) and charts (Shipments per Month, Shipments by Status, Logistics Cost per Month).
+- **Dashboard** *Import Export* (Dashboard view): the cards plus Shipments by Mode and Demurrage per Month.
+- **Reports (9):** Shipments In Transit, Demurrage Risk, Document Checklist Status, Shipment Cost Analysis, Landed Cost by Item, Customs Duty and VAT (estimate vs actual), Shipment Lead Time (with average transit per route chart), Logistics Supplier Performance (estimate vs actual by supplier and cost type), Letter of Credit Register.
 
 ## Standard master data (loaded automatically)
 

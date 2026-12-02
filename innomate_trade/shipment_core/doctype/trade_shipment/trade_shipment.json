@@ -1,9 +1,12 @@
 {
  "actions": [],
- "creation": "2026-11-30 15:00:00.000000",
+ "creation": "2026-12-02 12:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "sec_guide",
+  "guide_html",
+  "sec_main",
   "naming_series",
   "direction",
   "mode",
@@ -125,6 +128,21 @@
  ],
  "fields": [
   {
+   "fieldname": "sec_guide",
+   "fieldtype": "Section Break",
+   "label": "Step-by-Step Guide",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "guide_html",
+   "fieldtype": "HTML",
+   "label": "Guide"
+  },
+  {
+   "fieldname": "sec_main",
+   "fieldtype": "Section Break"
+  },
+  {
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
@@ -156,7 +174,8 @@
    "fieldname": "load_type",
    "fieldtype": "Select",
    "label": "Load Type",
-   "options": "\nFCL\nLCL\nBreak Bulk\nAir Cargo\nCourier\nTruck"
+   "options": "\nFCL\nLCL\nBreak Bulk\nAir Cargo\nCourier\nTruck",
+   "description": "FCL / LCL / Break Bulk = Sea \u00b7 Air Cargo / Courier = Air \u00b7 Truck = Land"
   },
   {
    "fieldname": "cb_head",
@@ -230,13 +249,15 @@
    "fieldname": "incoterm",
    "fieldtype": "Link",
    "label": "Incoterm",
-   "options": "Incoterm"
+   "options": "Incoterm",
+   "description": "Decides who pays freight and insurance, and so what enters the customs value"
   },
   {
    "fieldname": "letter_of_credit",
    "fieldtype": "Link",
    "label": "Letter of Credit",
-   "options": "Letter of Credit"
+   "options": "Letter of Credit",
+   "description": "Only LCs of the same type (import / export), company and party can be linked"
   },
   {
    "fieldname": "cb_comm",
@@ -316,14 +337,14 @@
   {
    "fieldname": "port_of_loading",
    "fieldtype": "Link",
-   "label": "Port of Loading",
+   "label": "Port of Loading (POL)",
    "options": "Trade Port",
    "in_list_view": 1
   },
   {
    "fieldname": "port_of_discharge",
    "fieldtype": "Link",
-   "label": "Port of Discharge",
+   "label": "Port of Discharge (POD)",
    "options": "Trade Port",
    "in_list_view": 1
   },
@@ -349,12 +370,14 @@
   {
    "fieldname": "etd",
    "fieldtype": "Date",
-   "label": "ETD"
+   "label": "ETD",
+   "description": "Estimated departure (plan)"
   },
   {
    "fieldname": "atd",
    "fieldtype": "Date",
-   "label": "ATD (Departed)"
+   "label": "ATD (Departed)",
+   "description": "Actual departure. Cannot be in the future."
   },
   {
    "fieldname": "cb_dates",
@@ -364,12 +387,14 @@
    "fieldname": "eta",
    "fieldtype": "Date",
    "label": "ETA",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "description": "Estimated arrival (plan)"
   },
   {
    "fieldname": "ata",
    "fieldtype": "Date",
-   "label": "ATA (Arrived / Discharged)"
+   "label": "ATA (Arrived / Discharged)",
+   "description": "Actual arrival. Cannot be before ATD or in the future."
   },
   {
    "fieldname": "cb_dates2",
@@ -410,12 +435,15 @@
    "fieldname": "acid_no",
    "fieldtype": "Data",
    "label": "ACID No.",
-   "description": "Advance Cargo Information (NAFEZA)"
+   "depends_on": "eval:doc.mode!='Land'",
+   "description": "Advance Cargo Information Declaration from NAFEZA. Required for sea / air imports before Arrived."
   },
   {
    "fieldname": "acid_date",
    "fieldtype": "Date",
-   "label": "ACID Date"
+   "label": "ACID Date",
+   "depends_on": "eval:doc.mode!='Land'",
+   "description": "Should be before ATD"
   },
   {
    "fieldname": "pre_alert_date",
@@ -434,12 +462,14 @@
   {
    "fieldname": "do_no",
    "fieldtype": "Data",
-   "label": "D/O No."
+   "label": "D/O No.",
+   "description": "Delivery Order from the shipping line / airline"
   },
   {
    "fieldname": "do_release_date",
    "fieldtype": "Date",
-   "label": "D/O Release Date"
+   "label": "D/O Release Date",
+   "description": "Normally on or after ATA"
   },
   {
    "fieldname": "cb_imp2",
@@ -498,7 +528,8 @@
   {
    "fieldname": "vgm_cutoff",
    "fieldtype": "Datetime",
-   "label": "VGM Cut-off"
+   "label": "VGM Cut-off",
+   "depends_on": "eval:doc.mode=='Sea'"
   },
   {
    "fieldname": "cb_exp2",
@@ -507,12 +538,15 @@
   {
    "fieldname": "stuffing_date",
    "fieldtype": "Date",
-   "label": "Stuffing Date"
+   "label": "Stuffing Date",
+   "depends_on": "eval:doc.mode!='Air'",
+   "description": "Must be on or before ATD"
   },
   {
    "fieldname": "stuffing_place",
    "fieldtype": "Data",
-   "label": "Stuffing Place"
+   "label": "Stuffing Place",
+   "depends_on": "eval:doc.mode!='Air'"
   },
   {
    "fieldname": "tab_docs",
@@ -522,12 +556,14 @@
   {
    "fieldname": "mbl_no",
    "fieldtype": "Data",
-   "label": "MBL / MAWB No."
+   "label": "MBL / MAWB No.",
+   "description": "Master bill from the carrier"
   },
   {
    "fieldname": "hbl_no",
    "fieldtype": "Data",
-   "label": "HBL / HAWB No."
+   "label": "HBL / HAWB No.",
+   "description": "House bill from the forwarder"
   },
   {
    "fieldname": "cb_bl",
@@ -548,7 +584,8 @@
   {
    "fieldname": "bl_release_date",
    "fieldtype": "Date",
-   "label": "BL Release Date"
+   "label": "BL Release Date",
+   "description": "Cannot be before ATD"
   },
   {
    "fieldname": "sec_checklist",
@@ -581,7 +618,9 @@
    "fieldname": "containers",
    "fieldtype": "Table",
    "label": "Containers",
-   "options": "Trade Shipment Container"
+   "options": "Trade Shipment Container",
+   "depends_on": "eval:doc.mode!='Air'",
+   "description": "Container No. format: 4 letters + 7 digits (e.g. MSCU1234567)"
   },
   {
    "fieldname": "packages",
@@ -639,6 +678,7 @@
    "label": "W/M (Revenue Tons)",
    "read_only": 1,
    "precision": "3",
+   "depends_on": "eval:doc.mode=='Sea'",
    "description": "Sea LCL basis: higher of CBM and gross tonnes"
   },
   {
@@ -650,7 +690,8 @@
   {
    "fieldname": "sec_util",
    "fieldtype": "Section Break",
-   "label": "Container Utilization"
+   "label": "Container Utilization",
+   "depends_on": "eval:doc.mode!='Air'"
   },
   {
    "fieldname": "container_capacity_cbm",
@@ -802,7 +843,7 @@
  "istable": 0,
  "issingle": 0,
  "links": [],
- "modified": "2026-11-30 15:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Shipment Core",
  "name": "Trade Shipment",
